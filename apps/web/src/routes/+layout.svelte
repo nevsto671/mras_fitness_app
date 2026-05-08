@@ -1,22 +1,23 @@
 <script lang="ts">
+  import { invalidate } from '$app/navigation'
   import { onMount } from 'svelte'
   import { supabase } from '$lib/supabase'
-  import { user, session } from '$lib/stores/auth'
+  import type { Snippet } from 'svelte'
   import '../app.css'
 
+  let { data, children }: {
+    data: { session: import('@supabase/supabase-js').Session | null }
+    children: Snippet
+  } = $props()
+
   onMount(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      session.set(data.session)
-      user.set(data.session?.user ?? null)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+        invalidate('supabase:auth')
+      }
     })
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, s) => {
-      session.set(s)
-      user.set(s?.user ?? null)
-    })
-
     return () => subscription.unsubscribe()
   })
 </script>
 
-<slot />
+{@render children()}

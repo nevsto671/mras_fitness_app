@@ -2,7 +2,7 @@
   import { supabase } from '$lib/supabase'
   import { onMount } from 'svelte'
 
-  let subscription: { status: string; seat_count: number; current_period_end: string } | null = null
+  let subscription: { status: string; seat_count: number; current_period_end: string | null } | null = null
 
   onMount(async () => {
     const { data } = await supabase

@@ -1,0 +1,6 @@
+.env
+.env.local
+.expo/
+node_modules/
+ios/
+android/
