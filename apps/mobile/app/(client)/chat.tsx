@@ -1,0 +1,9 @@
+import { View, Text } from 'react-native'
+
+export default function ChatScreen() {
+  return (
+    <View style={{ flex: 1, backgroundColor: '#0D0D0D', justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ color: '#FFFFFF' }}>Chat</Text>
+    </View>
+  )
+}

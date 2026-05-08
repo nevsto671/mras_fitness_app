@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "MRAS.AI",
+    "slug": "mras-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "mras-ai",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0D0D"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.mras.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow MRAS.AI to access your photos to upload progress photos.",
+        "NSCameraUsageDescription": "Allow MRAS.AI to use your camera to take progress photos."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#E5FF3A"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

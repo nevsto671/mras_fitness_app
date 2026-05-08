@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-base: #0D0D0D;
+  --color-movement: #E5FF3A;
+  --color-recovery: #3AFFEB;
+  --color-accountability: #AB3AFF;
+  --color-strength: #FF6B3A;
+}
+
+body {
+  background-color: var(--color-base);
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+}

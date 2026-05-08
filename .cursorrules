@@ -1,0 +1,46 @@
+# MRAS.AI — Cursor AI rules
+
+## Project context
+Three-panel fitness coaching platform: Superadmin (web), Trainer (web), Client (iOS).
+Trainer-led billing: $9.99/month base + $1.99/month per additional client.
+Clients join and use the app free.
+
+## Stack
+- Mobile: Expo (React Native) — iOS primary
+- Web: SvelteKit — trainer + admin panels
+- Backend: Supabase (PostgreSQL + Auth + Realtime + Storage + Edge Functions)
+- Payments: Stripe metered billing
+- Notifications: Expo Push → APNs
+
+## Security rules (non-negotiable)
+- NEVER expose SUPABASE_SERVICE_ROLE_KEY to any client code (mobile or web)
+- NEVER generate public URLs for progress photos — always use signed URLs
+- NEVER write data access logic that bypasses RLS — all DB access goes through the Supabase client with the anon key, which respects RLS policies
+- ALWAYS use parameterised queries — never string-interpolate user input into SQL
+- ALWAYS encrypt injury/health condition text fields using pgcrypto before storing
+
+## Code conventions
+- TypeScript strict mode throughout (no `any`)
+- Supabase types generated from schema: `supabase gen types typescript`
+- Mobile: Expo Router for navigation, NativeWind for styling
+- Web: SvelteKit with Svelte stores for auth state
+- Edge functions: Deno TypeScript
+
+## File naming
+- Mobile screens: kebab-case (today-view.tsx, workout-execution.tsx)
+- Web routes: SvelteKit file-based (+page.svelte, +layout.svelte, +page.server.ts)
+- Edge functions: one function per directory (stripe-webhook/index.ts)
+
+## Database rules
+- All queries scoped through RLS — never use service role key in client code
+- Trainer can only access clients in trainer_client_assignments with status='active'
+- Progress photos accessed via storage.from('progress-photos').createSignedUrl() only
+- Sensitive fields (injuries) encrypted with pgcrypto symmetric encryption
+
+## Do not build (deferred to post-MVP)
+- AI workout suggestions
+- Full nutrition logging / food database
+- Community features / leaderboards
+- Wearable integrations
+- In-app video calls
+- Trainer marketplace
