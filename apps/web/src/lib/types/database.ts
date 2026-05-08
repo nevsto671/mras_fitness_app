@@ -468,6 +468,38 @@ export interface Database {
         }
         Relationships: []
       }
+      client_invitations: {
+        Row: {
+          id: string
+          trainer_id: string
+          client_name: string
+          client_email: string
+          token_hash: string
+          status: 'pending' | 'accepted' | 'expired' | 'revoked'
+          expires_at: string
+          accepted_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          trainer_id: string
+          client_name: string
+          client_email: string
+          token_hash: string
+          status?: 'pending' | 'accepted' | 'expired' | 'revoked'
+          expires_at?: string
+          accepted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          status?: 'pending' | 'accepted' | 'expired' | 'revoked'
+          accepted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           id: string

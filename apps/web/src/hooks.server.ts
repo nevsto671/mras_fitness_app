@@ -38,6 +38,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 
     const role = (data as { role: string } | null)?.role
 
+    if (!role) {
+      // Session JWT is valid but user doesn't exist in public.users (e.g. after db reset)
+      await event.locals.supabase.auth.signOut()
+      throw redirect(303, '/auth/login')
+    }
+
     if (role === 'client') throw redirect(303, '/auth/login')
     if (role === 'trainer' && path.startsWith('/admin')) throw redirect(303, '/clients')
     if (role === 'superadmin' && !path.startsWith('/admin') && !isPublic) {

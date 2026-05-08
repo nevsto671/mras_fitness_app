@@ -12,4 +12,4 @@ insert into exercises (name, muscle_groups, equipment, instructions, is_public) 
   ('Hip Thrust',           array['glutes','hamstrings'],          array['barbell','bench'],      'Upper back on bench. Drive hips up through heel pressure. Lock out at top.', true),
   ('Face Pull',            array['rear delts','rhomboids'],       array['cable machine'],        'Pull to face with elbows high. External rotation at end range.', true),
   ('Leg Press',            array['quads','glutes'],               array['leg press machine'],    'Full depth. Drive through heels. Do not lock knees at top.', true),
-  ('Plank',                array['core'],                         array[],                       'Maintain neutral spine. Brace abs. Hold for prescribed duration.', true);
+  ('Plank',                array['core'],                         array[]::text[],               'Maintain neutral spine. Brace abs. Hold for prescribed duration.', true);

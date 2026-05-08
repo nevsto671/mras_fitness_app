@@ -27,10 +27,9 @@ export const GET: RequestHandler = async ({ url, locals: { supabase } }) => {
 
   if (role === 'client') throw redirect(303, '/auth/login?error=client_account')
 
-  // Use service-role client for DB writes — bypasses RLS for first-login setup
   const admin = createClient<Database>(PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-  // Check if trainer profile already exists (returning user)
+  // Returning trainer — skip setup
   const { data: existing } = await admin
     .from('trainer_profiles')
     .select('id')
@@ -39,40 +38,50 @@ export const GET: RequestHandler = async ({ url, locals: { supabase } }) => {
 
   if (existing) throw redirect(303, '/clients')
 
-  // First login — create Stripe customer + 14-day trial subscription
-  const customer = await stripe.customers.create({
-    email,
-    name,
-    metadata: { supabase_user_id: userId },
-  })
-
-  const subscription = await stripe.subscriptions.create({
-    customer: customer.id,
-    items: [
-      { price: STRIPE_BASE_PRICE_ID, quantity: 1 },
-      { price: STRIPE_SEAT_PRICE_ID, quantity: 1 },
-    ],
-    trial_period_days: 14,
-    payment_behavior: 'default_incomplete',
-    payment_settings: { save_default_payment_method: 'on_subscription' },
-  })
-
-  // Persist trainer profile + subscription (admin client bypasses RLS)
-  await admin.from('users')
-    .update({ stripe_customer_id: customer.id })
-    .eq('id', userId)
-
+  // Always create the trainer profile first
   await admin.from('trainer_profiles').insert({ user_id: userId })
 
-  await admin.from('subscriptions').insert({
-    trainer_id: userId,
-    stripe_subscription_id: subscription.id,
-    stripe_customer_id: customer.id,
-    status: subscription.status,
-    seat_count: 1,
-    trial_end: new Date((subscription.trial_end ?? 0) * 1000).toISOString(),
-    current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-  })
+  // Attempt Stripe setup — gracefully falls back if keys are placeholders
+  try {
+    const customer = await stripe.customers.create({
+      email,
+      name,
+      metadata: { supabase_user_id: userId },
+    })
+
+    const subscription = await stripe.subscriptions.create({
+      customer: customer.id,
+      items: [
+        { price: STRIPE_BASE_PRICE_ID, quantity: 1 },
+        { price: STRIPE_SEAT_PRICE_ID, quantity: 1 },
+      ],
+      trial_period_days: 14,
+      payment_behavior: 'default_incomplete',
+      payment_settings: { save_default_payment_method: 'on_subscription' },
+    })
+
+    await admin.from('users').update({ stripe_customer_id: customer.id }).eq('id', userId)
+
+    await admin.from('subscriptions').insert({
+      trainer_id: userId,
+      stripe_subscription_id: subscription.id,
+      stripe_customer_id: customer.id,
+      status: subscription.status,
+      seat_count: 1,
+      trial_end: new Date((subscription.trial_end ?? 0) * 1000).toISOString(),
+      current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+    })
+  } catch {
+    // Stripe not configured — insert a local trial record so billing page works
+    const trialEnd = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
+    await admin.from('subscriptions').insert({
+      trainer_id: userId,
+      status: 'trialing',
+      seat_count: 1,
+      trial_end: trialEnd,
+      current_period_end: trialEnd,
+    })
+  }
 
   throw redirect(303, '/clients')
 }

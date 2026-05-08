@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { goto } from '$app/navigation'
-  import { user } from '$lib/stores/auth'
+  import type { Snippet } from 'svelte'
 
-  $: if ($user === null) goto('/auth/login')
+  let { children }: { children: Snippet } = $props()
 </script>
 
 <div class="min-h-screen bg-[#0D0D0D] flex">
@@ -13,6 +12,6 @@
     <a href="/settings" class="text-white hover:text-[#E5FF3A] py-2 text-sm">Settings</a>
   </nav>
   <main class="flex-1 p-8">
-    <slot />
+    {@render children()}
   </main>
 </div>
